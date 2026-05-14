@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#1a1a2e">
+  <title>SafePath Barbados</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+</head>
+<body>
+  <div id="app">
+
+
+    <!-- Screen: Home -->
+    <div class="screen active" id="screen-home">
+      <div class="screen-content">
+        <div class="home-header">
+          <h1>Good morning 👋</h1>
+          <p class="location">📍 Bridgetown, St Michael</p>
+          <div class="status-badge">
+            <span class="pulse"></span>
+            <span>All systems normal</span>
+          </div>
+        </div>
+
+        <h2 class="section-title">Quick actions</h2>
+        <div class="action-grid">
+          <div class="action-card" onclick="navigateTo('screen-route')">
+            <div class="action-icon">🗺️</div>
+            <div class="action-info">
+              <h3>Safe Route</h3>
+              <p>Bridgetown commute planner</p>
+            </div>
+            <span class="action-arrow">→</span>
+          </div>
+          <div class="action-card" onclick="navigateTo('screen-report')">
+            <div class="action-icon">🚨</div>
+            <div class="action-info">
+              <h3>Report It</h3>
+              <p>Incidents, hazards, crime</p>
+            </div>
+            <span class="action-arrow">→</span>
+          </div>
+          <div class="action-card" onclick="navigateTo('screen-findpath')">
+            <div class="action-icon">🔍</div>
+            <div class="action-info">
+              <h3>Find Your Path</h3>
+              <p>Jobs, training & support matched to you</p>
+            </div>
+            <span class="action-arrow">→</span>
+          </div>
+          <div class="action-card" onclick="navigateTo('screen-board')">
+            <div class="action-icon">📋</div>
+            <div class="action-info">
+              <h3>Community Board</h3>
+              <p>Local jobs, events & govt notices</p>
+            </div>
+            <span class="action-arrow">→</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Screen: Safe Route -->
+    <div class="screen" id="screen-route">
+      <div class="screen-content">
+        <div class="screen-header">
+          <button class="back-btn" onclick="navigateTo('screen-home')">←</button>
+          <div>
+            <span class="feature-tag">Commute Planner</span>
+            <h2>Safe Route</h2>
+          </div>
+        </div>
+        <p class="screen-desc">Plan your safest route through Barbados. Risk highlights are illustrative pending police data MOU.</p>
+
+        <div class="route-inputs">
+          <div class="route-field">
+            <span class="route-dot from"></span>
+            <div>
+              <label>FROM</label>
+              <span>Bridgetown, St Michael</span>
+            </div>
+          </div>
+          <div class="route-field">
+            <span class="route-dot to"></span>
+            <div>
+              <label>TO</label>
+              <span>Warrens, St Michael</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="time-pills">
+          <button class="pill active">5–7am</button>
+          <button class="pill">7–9am</button>
+          <button class="pill">Evening</button>
+          <button class="pill">Night</button>
+        </div>
+
+        <div id="map" class="map-container"></div>
+
+        <div class="risk-key">
+          <h4>Road risk key (illustrative)</h4>
+          <div class="risk-item"><span class="risk-dot low"></span> Low — minimal recent incidents</div>
+          <div class="risk-item"><span class="risk-dot moderate"></span> Moderate — stay alert</div>
+          <div class="risk-item"><span class="risk-dot high"></span> High — avoid if possible</div>
+        </div>
+
+        <button class="btn-primary" onclick="alert('Walking directions would open in Google Maps')">Get Walking Directions →</button>
+      </div>
+    </div>
+
+    <!-- Screen: Report It -->
+    <div class="screen" id="screen-report">
+      <div class="screen-content">
+        <div class="screen-header">
+          <button class="back-btn" onclick="navigateTo('screen-home')">←</button>
+          <div>
+            <span class="feature-tag">Anonymous Reporting</span>
+            <h2>Report It</h2>
+          </div>
+        </div>
+        <p class="screen-desc">Safe, fast. Anonymous by default. Every report helps.</p>
+
+        <div class="report-grid">
+          <div class="report-type" onclick="selectReportType(this)">
+            <span>🚗</span>
+            <p>Car Crash</p>
+            <small>Road accident or injury</small>
+          </div>
+          <div class="report-type" onclick="selectReportType(this)">
+            <span>⚡</span>
+            <p>Power Lines</p>
+            <small>Down or damaged lines</small>
+          </div>
+          <div class="report-type" onclick="selectReportType(this)">
+            <span>🔥</span>
+            <p>Bush Fire</p>
+            <small>Fire near homes or roads</small>
+          </div>
+          <div class="report-type" onclick="selectReportType(this)">
+            <span>🌊</span>
+            <p>Flooding</p>
+            <small>Roads or homes affected</small>
+          </div>
+          <div class="report-type" onclick="selectReportType(this)">
+            <span>🚨</span>
+            <p>Crime</p>
+            <small>Incident or suspicious activity</small>
+          </div>
+          <div class="report-type" onclick="selectReportType(this)">
+            <span>🛑</span>
+            <p>Other Hazard</p>
+            <small>Potholes, drains, debris</small>
+          </div>
+        </div>
+
+        <div class="privacy-notice">
+          <span>🔒</span>
+          <p>This report is anonymous by default. Your name and number will never be shared.</p>
+        </div>
+
+        <div class="form-group">
+          <label>What happened? (optional)</label>
+          <textarea placeholder="Describe what you saw..."></textarea>
+        </div>
+
+        <div class="location-field">
+          <span>📍</span>
+          <div>
+            <p>Bridgetown, St Michael</p>
+            <small>Use GPS</small>
+          </div>
+        </div>
+
+        <button class="btn-danger" onclick="submitReport()">🚨 Submit Report</button>
+      </div>
+    </div>
+
+    <!-- Screen: Report Confirmation -->
+    <div class="screen" id="screen-report-confirm">
+      <div class="screen-content centered">
+        <div class="confirm-icon">✅</div>
+        <h2>Report Received</h2>
+        <p>Your report has been logged and will be routed to the right agency. Thank you for keeping Bridgetown safer.</p>
+        <p class="ref-number">REF: SP-2026-00001</p>
+        <button class="btn-primary" onclick="navigateTo('screen-home')">← Back to Home</button>
+      </div>
+    </div>
+
+    <!-- Screen: Find Your Path -->
+    <div class="screen" id="screen-findpath">
+      <div class="screen-content">
+        <div class="screen-header">
+          <button class="back-btn" onclick="resetQuiz(); navigateTo('screen-home')">←</button>
+          <div>
+            <span class="feature-tag">Career & Support Matching</span>
+            <h2>Find Your Path</h2>
+          </div>
+        </div>
+        <p class="screen-desc">Answer a few quick questions — we'll match you to real programmes.</p>
+
+        <div id="quiz-container">
+          <!-- Quiz Step 1 -->
+          <div class="quiz-step active" data-step="1">
+            <div class="quiz-progress"><div class="quiz-progress-bar" style="width:25%"></div></div>
+            <h3>What's your age range?</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" onclick="nextQuizStep(this)">16–24</button>
+              <button class="quiz-option" onclick="nextQuizStep(this)">25–35</button>
+              <button class="quiz-option" onclick="nextQuizStep(this)">36–50</button>
+              <button class="quiz-option" onclick="nextQuizStep(this)">50+</button>
+            </div>
+          </div>
+          <!-- Quiz Step 2 — Multi-select -->
+          <div class="quiz-step" data-step="2">
+            <div class="quiz-progress"><div class="quiz-progress-bar" style="width:50%"></div></div>
+            <h3>What are you looking for?</h3>
+            <p class="quiz-hint">Select all that apply</p>
+            <div class="quiz-options multi">
+              <label class="quiz-checkbox"><input type="checkbox" value="job"><span>A job</span></label>
+              <label class="quiz-checkbox"><input type="checkbox" value="training"><span>Training / skills</span></label>
+              <label class="quiz-checkbox"><input type="checkbox" value="business"><span>Business support</span></label>
+              <label class="quiz-checkbox"><input type="checkbox" value="mental-health"><span>Mental health / counselling</span></label>
+            </div>
+            <button class="btn-primary" onclick="nextQuizStepMulti()" style="margin-top:16px;">Continue →</button>
+          </div>
+          <!-- Quiz Step 3 -->
+          <div class="quiz-step" data-step="3">
+            <div class="quiz-progress"><div class="quiz-progress-bar" style="width:75%"></div></div>
+            <h3>What's your highest education?</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" onclick="nextQuizStep(this)">Secondary school</button>
+              <button class="quiz-option" onclick="nextQuizStep(this)">CAPE / A-Levels</button>
+              <button class="quiz-option" onclick="nextQuizStep(this)">Degree or diploma</button>
+              <button class="quiz-option" onclick="nextQuizStep(this)">Other / prefer not to say</button>
+            </div>
+          </div>
+          <!-- Quiz Step 4 -->
+          <div class="quiz-step" data-step="4">
+            <div class="quiz-progress"><div class="quiz-progress-bar" style="width:100%"></div></div>
+            <h3>Which parish are you in?</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" onclick="showResults()">St Michael</button>
+              <button class="quiz-option" onclick="showResults()">Christ Church</button>
+              <button class="quiz-option" onclick="showResults()">St James</button>
+              <button class="quiz-option" onclick="showResults()">Other</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Results -->
+        <div id="quiz-results" class="hidden">
+          <h3>Matches for you</h3>
+          <p class="results-subtitle">Based on your answers</p>
+          <div class="result-card">
+            <div class="result-badge">🎓 Training</div>
+            <h4>BIMAP Youth Skills Programme</h4>
+            <p>Free 12-week digital skills course. Ages 16–30. Starts March 2026.</p>
+          </div>
+          <div class="result-card">
+            <div class="result-badge">💼 Employment</div>
+            <h4>NISE Job Readiness Workshop</h4>
+            <p>CV writing, interview prep, job matching. Walk-in Mondays 9am.</p>
+          </div>
+          <div class="result-card">
+            <div class="result-badge">🤝 Support</div>
+            <h4>CASA Counselling Services</h4>
+            <p>Free confidential sessions. Self-referral accepted.</p>
+          </div>
+          <button class="btn-primary" onclick="navigateTo('screen-callback')">📞 Get a Callback to Apply</button>
+          <button class="btn-secondary" onclick="resetQuiz()">Start Again</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Screen: Callback -->
+    <div class="screen" id="screen-callback">
+      <div class="screen-content">
+        <div class="screen-header">
+          <button class="back-btn" onclick="navigateTo('screen-findpath')">←</button>
+          <div>
+            <h2>Get a Callback</h2>
+            <p class="screen-subtitle">Leave Your Details</p>
+          </div>
+        </div>
+        <p class="screen-desc">Share only what you are comfortable with. We will use this to connect you with the right support.</p>
+
+        <div class="form-group">
+          <label>First name (optional)</label>
+          <input type="text" placeholder="Your first name">
+        </div>
+        <div class="form-group">
+          <label>Your parish</label>
+          <select>
+            <option>St Michael</option>
+            <option>Christ Church</option>
+            <option>St James</option>
+            <option>St Philip</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Mobile number</label>
+          <input type="tel" placeholder="246-XXX-XXXX">
+        </div>
+        <div class="form-group">
+          <label>Best time to call</label>
+          <div class="time-select">
+            <button class="time-option active" onclick="selectTime(this)">☀️ Morning</button>
+            <button class="time-option" onclick="selectTime(this)">🌤️ Afternoon</button>
+            <button class="time-option" onclick="selectTime(this)">🕐 Any time</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Anything else? (optional)</label>
+          <textarea placeholder="Tell us anything that might help..."></textarea>
+        </div>
+
+        <div class="privacy-notice">
+          <span>🔒</span>
+          <p>Keep my details private. Your number will only be used for this callback.</p>
+        </div>
+
+        <button class="btn-primary" onclick="navigateTo('screen-callback-confirm')">📞 Confirm & Request Callback</button>
+        <button class="btn-secondary" onclick="navigateTo('screen-findpath')">← Back to Results</button>
+      </div>
+    </div>
+
+    <!-- Screen: Callback Confirmation -->
+    <div class="screen" id="screen-callback-confirm">
+      <div class="screen-content centered">
+        <div class="confirm-icon">📞</div>
+        <h2>You are all set</h2>
+        <p class="confirm-subtitle">Callback requested</p>
+
+        <div class="confirm-details">
+          <div class="detail-row">
+            <span>Reference</span>
+            <strong>CB-2026-00001</strong>
+          </div>
+          <div class="detail-row">
+            <span>📞 Call to</span>
+            <strong>246-XXX-XXXX</strong>
+          </div>
+          <div class="detail-row">
+            <span>⏰ Best time</span>
+            <strong>Morning</strong>
+          </div>
+          <div class="detail-row">
+            <span>📋 Topic</span>
+            <strong>Training & Employment</strong>
+          </div>
+        </div>
+
+        <div class="next-steps">
+          <h4>What happens next</h4>
+          <ol>
+            <li>We will match you with the right agency — BIMAP, NISE, or CASA.</li>
+            <li>Someone will call you within 1 working day at your preferred time.</li>
+            <li>They will walk you through how to apply — no forms to fill in alone.</li>
+          </ol>
+        </div>
+
+        <button class="btn-primary" onclick="navigateTo('screen-home')">← Back to Home</button>
+        <button class="btn-secondary" onclick="resetQuiz(); navigateTo('screen-findpath')">Start a New Search</button>
+      </div>
+    </div>
+
+    <!-- Screen: Community Board -->
+    <div class="screen" id="screen-board">
+      <div class="screen-content">
+        <div class="screen-header">
+          <button class="back-btn" onclick="navigateTo('screen-home')">←</button>
+          <div>
+            <span class="feature-tag">Local Notices</span>
+            <h2>Community Board</h2>
+          </div>
+        </div>
+        <p class="screen-desc">St Michael — jobs, events & govt notices.</p>
+        <p class="data-notice">⚠ Realistic dummy data — awaiting BGIS feed & jobs API</p>
+
+        <div class="board-tabs">
+          <button class="tab active" onclick="filterBoard('all', this)">All</button>
+          <button class="tab" onclick="filterBoard('jobs', this)">Jobs</button>
+          <button class="tab" onclick="filterBoard('events', this)">Events</button>
+          <button class="tab" onclick="filterBoard('govt', this)">Govt</button>
+        </div>
+
+        <div class="board-list" id="board-list">
+          <div class="board-item" data-category="jobs">
+            <div class="board-badge jobs">💼 Job</div>
+            <h4>Security Guard — Bridgetown Mall</h4>
+            <p>Full-time. $15/hr. Apply by Feb 28.</p>
+            <small>Posted 2 days ago</small>
+          </div>
+          <div class="board-item" data-category="events">
+            <div class="board-badge events">🎉 Event</div>
+            <h4>Community Clean-Up — Bay Street</h4>
+            <p>Saturday 8am. Gloves provided. All welcome.</p>
+            <small>Posted 1 day ago</small>
+          </div>
+          <div class="board-item" data-category="govt">
+            <div class="board-badge govt">🏛️ Govt</div>
+            <h4>NIS Office — Extended Hours</h4>
+            <p>Open until 6pm Wednesdays starting March 1.</p>
+            <small>Posted 3 days ago</small>
+          </div>
+          <div class="board-item" data-category="jobs">
+            <div class="board-badge jobs">💼 Job</div>
+            <h4>Cashier — Massy Stores Warrens</h4>
+            <p>Part-time. Weekends. Experience preferred.</p>
+            <small>Posted 4 days ago</small>
+          </div>
+          <div class="board-item" data-category="events">
+            <div class="board-badge events">🎉 Event</div>
+            <h4>Free Tech Workshop — Pelican Village</h4>
+            <p>Learn basic computer skills. March 15, 10am–2pm.</p>
+            <small>Posted 5 days ago</small>
+          </div>
+          <div class="board-item" data-category="govt">
+            <div class="board-badge govt">🏛️ Govt</div>
+            <h4>Water Disruption Notice — St Michael South</h4>
+            <p>Scheduled maintenance Feb 20, 10pm–6am.</p>
+            <small>Posted 1 day ago</small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+      <button class="nav-item" onclick="navigateTo('screen-route')">
+        <span>🗺️</span>
+        <small>Route</small>
+      </button>
+      <button class="nav-item active" onclick="navigateTo('screen-home')">
+        <span>🏠</span>
+        <small>Home</small>
+      </button>
+      <button class="nav-item" onclick="navigateTo('screen-report')">
+        <span>🚨</span>
+        <small>Report</small>
+      </button>
+    </nav>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="app.js"></script>
+  <script>
+    // Register service worker for offline support + installability
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+
+    // Install prompt
+    let deferredPrompt;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      // Show install banner after 3 seconds
+      setTimeout(() => {
+        if (deferredPrompt) showInstallBanner();
+      }, 3000);
+    });
+
+    function showInstallBanner() {
+      const banner = document.createElement('div');
+      banner.id = 'install-banner';
+      banner.innerHTML = `
+        <div style="position:fixed;bottom:80px;left:16px;right:16px;background:#252540;border:1px solid #6c63ff;border-radius:12px;padding:14px 16px;display:flex;align-items:center;gap:12px;z-index:200;box-shadow:0 8px 30px rgba(0,0,0,0.4);">
+          <span style="font-size:24px;">📱</span>
+          <div style="flex:1;">
+            <strong style="font-size:14px;">Install SafePath</strong>
+            <p style="font-size:12px;color:#a0a0b8;margin-top:2px;">Add to home screen for the full app experience</p>
+          </div>
+          <button onclick="installApp()" style="background:#6c63ff;color:white;border:none;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">Install</button>
+          <button onclick="this.parentElement.parentElement.remove()" style="background:none;border:none;color:#a0a0b8;font-size:18px;cursor:pointer;">✕</button>
+        </div>
+      `;
+      document.body.appendChild(banner);
+    }
+
+    function installApp() {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(() => {
+          deferredPrompt = null;
+          const banner = document.getElementById('install-banner');
+          if (banner) banner.remove();
+        });
+      }
+    }
+  </script>
+</body>
+</html>
