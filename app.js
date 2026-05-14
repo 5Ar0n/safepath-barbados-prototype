@@ -39,67 +39,56 @@ function initMap() {
     const mapEl = document.getElementById('map');
     if (!mapEl) return;
     
-    map = L.map('map').setView([13.0975, -59.6167], 14);
+    map = L.map('map').setView([13.0965, -59.6155], 14);
     
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '© OpenStreetMap'
     }).addTo(map);
 
-    // Illustrative risk on specific road segments (polylines)
-    // Roebuck Street — high risk
+    // Cyan route line (diagonal through Bridgetown)
     L.polyline([
-      [13.0955, -59.6135],
-      [13.0970, -59.6140],
-      [13.0985, -59.6148],
-      [13.1000, -59.6155]
-    ], { color: '#ff4757', weight: 6, opacity: 0.8 }).addTo(map).bindPopup('Roebuck St — High risk (illustrative)');
+      [13.1050, -59.6230],
+      [13.1020, -59.6210],
+      [13.0980, -59.6180],
+      [13.0955, -59.6155],
+      [13.0920, -59.6120],
+      [13.0885, -59.6090]
+    ], { color: '#00e5ff', weight: 5, opacity: 0.8, dashArray: '10, 8' }).addTo(map);
 
-    // Bay Street — moderate risk
-    L.polyline([
-      [13.0920, -59.6180],
-      [13.0935, -59.6165],
-      [13.0950, -59.6150],
-      [13.0960, -59.6138]
-    ], { color: '#ffa502', weight: 6, opacity: 0.8 }).addTo(map).bindPopup('Bay St — Moderate risk (illustrative)');
+    // Helper: create emoji circle marker
+    function emojiMarker(lat, lng, emoji, color, size) {
+      size = size || 36;
+      const icon = L.divIcon({
+        className: 'emoji-marker',
+        html: `<div style="width:${size}px;height:${size}px;border-radius:50%;background:${color};border:3px solid white;display:flex;align-items:center;justify-content:center;font-size:${size * 0.45}px;box-shadow:0 2px 8px rgba(0,0,0,0.3);">${emoji}</div>`,
+        iconSize: [size, size],
+        iconAnchor: [size/2, size/2]
+      });
+      return L.marker([lat, lng], { icon: icon }).addTo(map);
+    }
 
-    // Broad Street — low risk
-    L.polyline([
-      [13.0960, -59.6180],
-      [13.0968, -59.6168],
-      [13.0975, -59.6155],
-      [13.0980, -59.6140]
-    ], { color: '#2ed573', weight: 6, opacity: 0.8 }).addTo(map).bindPopup('Broad St — Low risk (illustrative)');
+    // Incident markers scattered around Bridgetown
+    emojiMarker(13.1030, -59.6215, '🚨', '#ff9800', 40);  // Alert — Fontabelle/NW
+    emojiMarker(13.0995, -59.6175, '🚗', '#ff4757', 38);  // Car crash — New Orleans area
+    emojiMarker(13.0960, -59.6150, '🚨', '#ff4757', 36);  // Alert — Bridgetown center
+    emojiMarker(13.0930, -59.6120, '⚡', '#ff4757', 36);  // Power — Lower Collymore Rock
+    emojiMarker(13.0900, -59.6095, '🌊', '#ff9800', 38);  // Flooding — south
+    emojiMarker(13.0880, -59.6070, '✓', '#2ed573', 32);   // Resolved — Dalkeith area
 
-    // Tudor Street — moderate risk
-    L.polyline([
-      [13.0990, -59.6175],
-      [13.0998, -59.6160],
-      [13.1005, -59.6145]
-    ], { color: '#ffa502', weight: 5, opacity: 0.7 }).addTo(map).bindPopup('Tudor St — Moderate risk (illustrative)');
-
-    // Wharf Road — high risk
-    L.polyline([
-      [13.0930, -59.6195],
-      [13.0942, -59.6185],
-      [13.0955, -59.6175],
-      [13.0965, -59.6165]
-    ], { color: '#ff4757', weight: 6, opacity: 0.8 }).addTo(map).bindPopup('Wharf Rd — High risk (illustrative)');
-
-    // Route markers
-    L.marker([13.0975, -59.6167]).addTo(map).bindPopup('Bridgetown');
-    L.marker([13.1150, -59.6350]).addTo(map).bindPopup('Warrens');
+    // Green safe point at center
+    const greenDot = L.divIcon({
+      className: 'emoji-marker',
+      html: '<div style="width:16px;height:16px;border-radius:50%;background:#2ed573;border:3px solid white;box-shadow:0 2px 6px rgba(0,0,0,0.3);"></div>',
+      iconSize: [16, 16],
+      iconAnchor: [8, 8]
+    });
+    L.marker([13.0955, -59.6148], { icon: greenDot }).addTo(map);
 
     setTimeout(() => map.invalidateSize(), 100);
   }, 300);
 }
 
-// Time pills
-document.addEventListener('click', (e) => {
-  if (e.target.classList.contains('pill')) {
-    document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
-    e.target.classList.add('active');
-  }
-});
+// Time pills — removed (no longer in UI)
 
 // Report type selection
 function selectReportType(el) {
@@ -111,6 +100,17 @@ function selectReportType(el) {
 function submitReport() {
   navigateTo('screen-report-confirm');
 }
+
+// Cycling recent reports on home screen
+let currentSlide = 0;
+function cycleReports() {
+  const slides = document.querySelectorAll('.report-slide');
+  if (slides.length === 0) return;
+  slides[currentSlide].classList.remove('active');
+  currentSlide = (currentSlide + 1) % slides.length;
+  slides[currentSlide].classList.add('active');
+}
+setInterval(cycleReports, 5000);
 
 // Quiz
 let currentQuizStep = 1;
