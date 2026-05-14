@@ -257,6 +257,18 @@
         </div>
 
         <div class="form-group">
+          <label>Add a photo (optional)</label>
+          <div class="photo-upload" id="photo-upload">
+            <input type="file" accept="image/*" capture="environment" id="photo-input" onchange="handlePhotoUpload(this)" hidden />
+            <button type="button" class="upload-btn" onclick="document.getElementById('photo-input').click()">📷 Take photo or choose from gallery</button>
+            <div id="photo-preview" class="photo-preview" style="display:none;">
+              <img id="preview-img" src="" alt="Preview" />
+              <button type="button" class="remove-photo" onclick="removePhoto()">✕ Remove</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
           <label>Location</label>
           <select id="report-location">
             <option value="">Select a parish...</option>
@@ -314,15 +326,16 @@
           </div>
           <div class="quiz-step" data-step="2">
             <div class="quiz-progress"><div class="quiz-progress-bar" style="width:66%"></div></div>
-            <h3>What are you looking for?</h3>
+            <h3>What do you need most right now?</h3>
             <p class="quiz-hint">Select all that apply</p>
             <div class="quiz-options multi">
-              <label class="quiz-checkbox"><input type="checkbox" value="job"><span>A job</span></label>
-              <label class="quiz-checkbox"><input type="checkbox" value="training"><span>Training / skills</span></label>
-              <label class="quiz-checkbox"><input type="checkbox" value="business"><span>Business support</span></label>
-              <label class="quiz-checkbox"><input type="checkbox" value="mental-health"><span>Mental health / counselling</span></label>
+              <label class="quiz-checkbox"><input type="checkbox" value="work"><span>💼 Find steady work</span></label>
+              <label class="quiz-checkbox"><input type="checkbox" value="training"><span>📊 Get a skill or certificate</span></label>
+              <label class="quiz-checkbox"><input type="checkbox" value="financial"><span>💰 Financial support</span></label>
+              <label class="quiz-checkbox"><input type="checkbox" value="talk"><span>🤝 Someone to talk to</span></label>
             </div>
-            <button class="btn-primary" onclick="nextQuizStepMulti()" style="margin-top:16px;">Continue →</button>
+            <button class="btn-primary" onclick="nextQuizStepMulti()" style="margin-top:16px;">Next →</button>
+            <button class="btn-secondary" onclick="prevQuizStep()">← Back</button>
           </div>
           <div class="quiz-step" data-step="3">
             <div class="quiz-progress"><div class="quiz-progress-bar" style="width:100%"></div></div>

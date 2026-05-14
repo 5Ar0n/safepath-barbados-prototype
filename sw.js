@@ -1,4 +1,4 @@
-const CACHE_NAME = 'safepath-v2';
+const CACHE_NAME = 'safepath-v4';
 const ASSETS = [
   '/',
   '/index.html',

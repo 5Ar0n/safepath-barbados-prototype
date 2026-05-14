@@ -68,12 +68,12 @@ function initMap() {
     }
 
     // Incident markers scattered around Bridgetown
-    emojiMarker(13.1030, -59.6215, '🚨', '#ff9800', 40);  // Alert — Fontabelle/NW
-    emojiMarker(13.0995, -59.6175, '🚗', '#ff4757', 38);  // Car crash — New Orleans area
-    emojiMarker(13.0960, -59.6150, '🚨', '#ff4757', 36);  // Alert — Bridgetown center
-    emojiMarker(13.0930, -59.6120, '⚡', '#ff4757', 36);  // Power — Lower Collymore Rock
-    emojiMarker(13.0900, -59.6095, '🌊', '#ff9800', 38);  // Flooding — south
-    emojiMarker(13.0880, -59.6070, '✓', '#2ed573', 32);   // Resolved — Dalkeith area
+    emojiMarker(13.1030, -59.6215, '🚨', '#ff9800', 40).bindPopup('<strong>Crime reported</strong><br>Suspicious activity near Fontabelle. Police aware.');
+    emojiMarker(13.0995, -59.6175, '🚗', '#ff4757', 38).bindPopup('<strong>Car accident</strong><br>Two-vehicle collision, New Orleans area. Minor injuries.');
+    emojiMarker(13.0960, -59.6150, '🚨', '#ff4757', 36).bindPopup('<strong>Road works</strong><br>Broad St, Bridgetown. Expect delays 8am–4pm.');
+    emojiMarker(13.0930, -59.6120, '⚡', '#ff4757', 36).bindPopup('<strong>Downed power line</strong><br>Lower Collymore Rock. BL&P responding.');
+    emojiMarker(13.0900, -59.6095, '🌊', '#ff9800', 38).bindPopup('<strong>Flooding</strong><br>Bay Street near Carlisle Bay. Water on road.');
+    emojiMarker(13.0880, -59.6070, '✓', '#2ed573', 32).bindPopup('<strong>Resolved</strong><br>Pothole repaired — Dalkeith, St Michael.');
 
     // Green safe point at center
     const greenDot = L.divIcon({
@@ -133,7 +133,6 @@ function nextQuizStep(btn) {
 function nextQuizStepMulti() {
   const checked = document.querySelectorAll('.quiz-step[data-step="2"] input[type="checkbox"]:checked');
   if (checked.length === 0) {
-    // Highlight that at least one must be selected
     document.querySelector('.quiz-hint').style.color = '#ff4757';
     return;
   }
@@ -142,6 +141,16 @@ function nextQuizStepMulti() {
   const next = document.querySelector(`.quiz-step[data-step="${currentQuizStep}"]`);
   if (current) current.classList.remove('active');
   if (next) next.classList.add('active');
+}
+
+// Go back one quiz step
+function prevQuizStep() {
+  if (currentQuizStep <= 1) return;
+  const current = document.querySelector(`.quiz-step[data-step="${currentQuizStep}"]`);
+  currentQuizStep--;
+  const prev = document.querySelector(`.quiz-step[data-step="${currentQuizStep}"]`);
+  if (current) current.classList.remove('active');
+  if (prev) prev.classList.add('active');
 }
 
 function showResults() {
@@ -193,3 +202,21 @@ function filterBoard(category, btn) {
 }
 
 
+
+// Photo upload for reports
+function handlePhotoUpload(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    document.getElementById('preview-img').src = e.target.result;
+    document.getElementById('photo-preview').style.display = 'inline-block';
+  };
+  reader.readAsDataURL(file);
+}
+
+function removePhoto() {
+  document.getElementById('photo-input').value = '';
+  document.getElementById('preview-img').src = '';
+  document.getElementById('photo-preview').style.display = 'none';
+}
